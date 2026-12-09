@@ -120,6 +120,6 @@ resource 'SIZE' (-1) {
     reserved,
     reserved,
     reserved,
-    3072 * 1024,  /* Two 108K light grids, a 108K world, and the sprite sheet */
-    4096 * 1024   /* Preferred */
+    4096 * 1024,  /* Preferred */
+    3072 * 1024   /* Minimum: two 108K light grids, a 108K world, and the sprite sheet */
 };

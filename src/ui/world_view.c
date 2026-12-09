@@ -94,23 +94,47 @@ static PolyHandle sQuadPoly = NULL;
 static PolyHandle QuadPoly(short x0, short y0, short x1, short y1, short x2, short y2,
                            short x3, short y3)
 {
-    Point *pts;
+    Polygon *poly;
+    short minX, maxX, minY, maxY;
 
     if (sQuadPoly == NULL) {
         sQuadPoly = OpenPoly();
         if (sQuadPoly == NULL) {
             return NULL;
         }
-        ClosePoly();          /* size the handle for four points */
+        MoveTo(0, 0);
+        LineTo(1, 0);
+        LineTo(1, 1);
+        LineTo(0, 1);
+        LineTo(0, 0);
+        ClosePoly();
     }
 
-    /* (*poly) is { short polySize; Point polyPoints[]; }. */
-    pts = (*sQuadPoly)->polyPoints;
-    pts[0].h = x0;  pts[0].v = y0;
-    pts[1].h = x1;  pts[1].v = y1;
-    pts[2].h = x2;  pts[2].v = y2;
-    pts[3].h = x3;  pts[3].v = y3;
-    (*sQuadPoly)->polySize = 4;
+    poly = *sQuadPoly;
+    minX = x0;
+    maxX = x0;
+    minY = y0;
+    maxY = y0;
+    if (x1 < minX) minX = x1;
+    if (x1 > maxX) maxX = x1;
+    if (x2 < minX) minX = x2;
+    if (x2 > maxX) maxX = x2;
+    if (x3 < minX) minX = x3;
+    if (x3 > maxX) maxX = x3;
+    if (y1 < minY) minY = y1;
+    if (y1 > maxY) maxY = y1;
+    if (y2 < minY) minY = y2;
+    if (y2 > maxY) maxY = y2;
+    if (y3 < minY) minY = y3;
+    if (y3 > maxY) maxY = y3;
+
+    poly->polySize = (short)(sizeof(short) + sizeof(Rect) + 5 * sizeof(Point));
+    SetRect(&poly->polyBBox, minX, minY, maxX, maxY);
+    poly->polyPoints[0].h = x0;  poly->polyPoints[0].v = y0;
+    poly->polyPoints[1].h = x1;  poly->polyPoints[1].v = y1;
+    poly->polyPoints[2].h = x2;  poly->polyPoints[2].v = y2;
+    poly->polyPoints[3].h = x3;  poly->polyPoints[3].v = y3;
+    poly->polyPoints[4].h = x0;  poly->polyPoints[4].v = y0;
 
     return sQuadPoly;
 }

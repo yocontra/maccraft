@@ -17,7 +17,9 @@
  *     half, so the stride is `rowBytes & 0x3FFF`.
  */
 
+#include <Gestalt.h>
 #include <Memory.h>
+#include <Palettes.h>
 #include <QDOffscreen.h>
 #include <Quickdraw.h>
 
@@ -297,9 +299,18 @@ Boolean Sprite_Init(void)
     if (gd == NULL || (*gd)->gdPMap == NULL) {
         return false;
     }
-    /* Only the 32-bit path is implemented. On any other depth the direct writer
-     * would step four bytes per pixel through a narrower buffer, so the whole
-     * sprite layer stands down and the QuickDraw renderer takes over. */
+    /* Only the 32-bit path is implemented. Switch the main device to 32-bit
+     * colour when Color QuickDraw supports it; otherwise stand down and let
+     * the QuickDraw renderer take over. */
+    if ((*(*gd)->gdPMap)->pixelSize != 32) {
+        long qdVer = 0;
+
+        if (Gestalt(gestaltQuickdrawVersion, &qdVer) == noErr &&
+            qdVer >= gestalt32BitQD &&
+            HasDepth(gd, 32, 1 << gdDevType, 1) != 0) {
+            SetDepth(gd, 32, 1 << gdDevType, 1);
+        }
+    }
     if ((*(*gd)->gdPMap)->pixelSize != 32) {
         return false;
     }

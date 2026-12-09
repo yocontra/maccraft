@@ -243,12 +243,10 @@ void GameWindow_Initialize(void)
         }
         if (solid < 200) {
             Scene_BuildIsland();
-    Light_Rebuild();
         }
     }
     else {
         Scene_BuildIsland();
-    Light_Rebuild();
     }
 
     /* The light grid is derived from the world: sky down each column, then a
